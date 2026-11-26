@@ -83,6 +83,11 @@ Layar awal sebelum login (`halaman/layar-awal.js`, rute `#/masuk`): layar penuh 
 
 Jangan memakai gambar, karakter, nama, atau musik dari karya pihak lain (mis. kartun/serial TV) meskipun ada di bahan referensi. Semua aset ULFALINE dibuat sendiri; frontend tidak memakai pustaka/aset pihak ketiga (diuji `test_tanpa_pustaka_pihak_ketiga`).
 
+## Asisten AI "Tanya Ulfa"
+
+`backend/app/services/asisten.py` + endpoint `POST /api/tanya-ulfa`; klien `frontend/js/asisten.js`, UI `komponen/obrolan.js` (di Ruang Ulfa dan tombol "💬 Tanya Ulfa" pada setiap soal; memakai Tanya Ulfa saat mengerjakan soal dihitung sebagai bantuan). Model Gemini dengan cadangan otomatis (`ULFALINE_AI_MODELS`).
+**Kunci API hanya di `backend/.env` atau variabel rahasia hosting. JANGAN pernah memasukkannya ke frontend, dokumen, atau commit, dan JANGAN memakai `git add -f` pada `.env`** (diuji `test_kunci_tidak_pernah_ada_di_aplikasi_maupun_git`). Untuk uji tanpa AI sungguhan, set `ULFALINE_AI_PALSU=1`.
+
 ## Privasi
 
-Hanya nama panggilan + kelas (opsional) + data belajar, disimpan di perangkat siswa. Jangan menambah analitik pihak ketiga, iklan, atau pengiriman data pribadi ke server tanpa persetujuan pemilik proyek. Lihat [docs/privasi-dan-keamanan.md](docs/privasi-dan-keamanan.md).
+Hanya nama panggilan + kelas (opsional) + data belajar, disimpan di perangkat siswa. Jangan menambah analitik pihak ketiga, iklan, atau pengiriman data pribadi ke server tanpa persetujuan pemilik proyek. Pengecualian yang disetujui: teks pertanyaan Tanya Ulfa dikirim ke Gemini API (tanpa nama/progres). Lihat [docs/privasi-dan-keamanan.md](docs/privasi-dan-keamanan.md).

@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .services import asisten
 from .services.aljabar import GalatBentuk
 from .services.generator import buat_paket
 from .services.pemeriksa import (
@@ -31,6 +32,9 @@ from .services.pemeriksa import (
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("image/svg+xml", ".svg")
+
+# Rahasia (kunci AI, ALLOWED_ORIGINS) dari backend/.env — file ini tidak diunggah ke GitHub.
+asisten.muat_env(Path(__file__).resolve().parents[1] / ".env")
 
 FOLDER_FRONTEND = Path(os.environ.get("ULFALINE_FRONTEND", Path(__file__).resolve().parents[2] / "frontend"))
 
@@ -103,6 +107,41 @@ def api_periksa_langkah(p: PermintaanLangkah) -> dict:
 @app.post("/api/selesaikan")
 def api_selesaikan(p: PermintaanSelesaikan) -> dict:
     return selesaikan(p.soal)
+
+
+# ------------------------------------------------------------ Tanya Ulfa (AI)
+class PesanRiwayat(BaseModel):
+    peran: Literal["siswa", "ulfa"]
+    teks: str = Field(max_length=600)
+
+
+class PermintaanTanya(BaseModel):
+    pesan: str = Field(min_length=1, max_length=asisten.MAKS_PESAN)
+    riwayat: list[PesanRiwayat] = Field(default_factory=list, max_length=asisten.MAKS_RIWAYAT)
+    konteks: str | None = Field(default=None, max_length=400)
+
+
+def _galat(status: int, kode: str, pesan: str) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"detail": {"kode": kode, "pesan": pesan}})
+
+
+@app.get("/api/tanya-ulfa/status")
+def status_asisten() -> dict:
+    return {"aktif": asisten.aktif()}
+
+
+@app.post("/api/tanya-ulfa")
+def tanya_ulfa(p: PermintaanTanya, request: Request):
+    """Isi percakapan tidak disimpan maupun dicatat."""
+    try:
+        asisten.cek_batas(request.client.host if request.client else "?")
+        return asisten.tanya(p.pesan, [r.model_dump() for r in p.riwayat], p.konteks)
+    except asisten.BatasTercapai as e:
+        return _galat(429, "BATAS", str(e))
+    except asisten.AsistenTidakAktif as e:
+        return _galat(503, "AI_TIDAK_AKTIF", str(e))
+    except asisten.AsistenSibuk as e:
+        return _galat(503, "AI_SIBUK", str(e))
 
 
 # Aplikasi web (harus didaftarkan PALING AKHIR agar tidak menutupi /api).

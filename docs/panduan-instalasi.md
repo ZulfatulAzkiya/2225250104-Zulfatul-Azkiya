@@ -16,6 +16,19 @@ ULFALINE adalah **Progressive Web App (PWA)**: dibuka di browser, lalu bisa **di
 3. Di Beranda ketuk **📲 Pasang Aplikasi** (atau menu ⋮ → **Instal aplikasi** / **Tambahkan ke layar utama**), lalu pilih **Instal**.
 4. Ikon ULFALINE muncul di layar utama dan daftar aplikasi. Aplikasi terbuka layar penuh seperti aplikasi biasa dan tetap jalan tanpa internet.
 
+## Mengaktifkan asisten AI "Tanya Ulfa"
+
+Tanya Ulfa membutuhkan **server Python ULFALINE** yang menyala, karena server itulah yang menyimpan kunci API dan menghubungi Gemini. Di GitHub Pages saja (tanpa server), tombol Tanya Ulfa menampilkan pesan "belum aktif".
+
+**Di laptop:** kunci sudah tersimpan di `backend/.env` (tidak ikut terunggah ke GitHub). Jalankan `jalankan.bat`, lalu buka `http://localhost:8000`.
+
+**Online (agar bisa dipakai di HP siswa):**
+1. Terbitkan server di Render (bagian 2, Pilihan A).
+2. Di dasbor Render → *Environment*, tambahkan `ULFALINE_AI_KEY` = kunci API Anda. Jangan menulisnya di file mana pun di GitHub.
+3. Salin alamat server Render (mis. `https://ulfaline.onrender.com`) ke `frontend/data/konfigurasi.json` pada `"serverAI"`, lalu terbitkan ulang GitHub Pages (`terbitkan-web.bat`).
+
+Jika kunci pernah terlanjur terunggah ke tempat publik, segera buat kunci baru di Google AI Studio dan hapus yang lama.
+
 ## Ringkas: pilih cara mendapatkan link
 
 | Kebutuhan | Cara | Link | Bisa dipasang di HP? |

@@ -8,6 +8,7 @@ import {
   SIMBOL, LABEL_KESALAHAN,
 } from '../mesin.js';
 import { buatContoh } from './contoh.js';
+import { buatObrolan } from './obrolan.js';
 import { cerminTanda } from './visual.js';
 
 const TOMBOL_PAPAN = ['7', '8', '9', 'x', '⌫', '4', '5', '6', '+', '−', '1', '2', '3', '(', ')', '0', ',', '/', '←', '→'];
@@ -54,7 +55,21 @@ export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = nu
   const tombolContoh = contohSerupa
     ? h('button', { class: 'tombol kedua', type: 'button', onclick: () => bukaDialog('Contoh serupa', buatContoh(contohSerupa)) }, '📖 Contoh serupa')
     : null;
-  const alat = h('div', { class: 'alat' }, tombolPetunjuk, tombolContoh);
+  // Tanya Ulfa (AI) dengan konteks soal yang sedang dikerjakan. Dihitung sebagai bantuan (seperti petunjuk tingkat 3).
+  const tombolTanya = h('button', {
+    class: 'tombol netral', type: 'button',
+    onclick: () => {
+      const konteks = `Soal: ${soal}. Bentuk sekarang: ${sekarang}.${opDipilih ? ` Operasi yang dipilih siswa: ${labelDariTeks(opDipilih)}.` : ''}`;
+      bukaDialog('💬 Tanya Ulfa', h('div', {},
+        h('p', { class: 'redup kecil', style: 'margin-top:0' }, 'Bertanya ke Ulfa dihitung sebagai bantuan untuk soal ini.'),
+        buatObrolan({
+          konteks,
+          sapaan: `Aku lihat kamu sedang mengerjakan ${sekarang}. Bagian mana yang membingungkan?`,
+          onKirim: () => { dibantu = true; },
+        })));
+    },
+  }, '💬 Tanya Ulfa');
+  const alat = h('div', { class: 'alat' }, tombolPetunjuk, tombolContoh, tombolTanya);
 
   function catat(kode) {
     kesalahan[kode] = (kesalahan[kode] || 0) + 1;

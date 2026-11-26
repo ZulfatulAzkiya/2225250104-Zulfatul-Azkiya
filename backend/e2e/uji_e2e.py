@@ -215,6 +215,16 @@ def main() -> None:
         # 6 bintang pemanasan + 7 pos + 1 level dikuasai + 1 peti harta = 15
         expect(page.get_by_text("15 / 20")).to_be_visible()
         foto(page, "21-ruang-ulfa")
+        # Tanya Ulfa (AI): aktif jika server menyala; di hosting statis tampil pesan "belum aktif".
+        ai_aktif = page.evaluate("fetch('api/tanya-ulfa/status').then(r => r.ok ? r.json() : {aktif:false}).then(d => d.aktif).catch(() => false)")
+        if ai_aktif:
+            page.get_by_role("button", name="Beri aku petunjuk").click()
+            expect(page.locator("#tanya-ulfa .obrolan-pesan.pikir")).to_have_count(0, timeout=60000)
+            expect(page.locator("#tanya-ulfa .obrolan-pesan.ulfa")).to_have_count(2)
+            assert "galat" not in (page.locator("#tanya-ulfa .obrolan-pesan.ulfa").last.get_attribute("class") or "")
+        else:
+            expect(page.locator("#tanya-ulfa")).to_contain_text("belum aktif")
+        page.locator("#tanya-ulfa").screenshot(path=str(LAYAR / "22-tanya-ulfa.png"))
 
         # 7. Progres & pengaturan
         page.goto(URL + "#/progres")

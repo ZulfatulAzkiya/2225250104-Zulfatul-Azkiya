@@ -7,3 +7,10 @@ services:
     plan: free
     healthCheckPath: /api/kesehatan
     autoDeploy: true
+    envVars:
+      # Isi nilainya di dasbor Render (Environment), JANGAN ditulis di file ini.
+      - key: ULFALINE_AI_KEY
+        sync: false
+      # Agar aplikasi di GitHub Pages boleh memanggil server ini.
+      - key: ALLOWED_ORIGINS
+        value: https://zulfatulazkiya.github.io

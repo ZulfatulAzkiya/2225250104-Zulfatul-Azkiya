@@ -9,6 +9,15 @@ Pengguna utama aplikasi adalah **anak di bawah umur** (siswa SMP), sehingga prin
 - Halaman Akun berisi penjelasan "Tentang data" dan tombol **"Hapus semua data saya"**.
 - Tidak ada iklan, analitik, atau pelacak pihak ketiga.
 
+### Asisten AI "Tanya Ulfa" (disetujui pemilik proyek, 26 Nov 2026)
+- Pertanyaan yang **diketik siswa** di Tanya Ulfa (beserta soal yang sedang dikerjakan) dikirim melalui server ULFALINE ke **layanan AI Google (Gemini API)** untuk dijawab. Nama, kelas, dan progres siswa **tidak** ikut dikirim.
+- Server ULFALINE **tidak menyimpan dan tidak mencatat** isi percakapan; riwayat hanya ada di layar selama halaman terbuka.
+- Di bawah kotak obrolan selalu ada pengingat: jangan menulis nama lengkap, alamat, atau nomor HP; AI bisa keliru.
+- Instruksi sistem AI: bahasa ramah, membimbing (tidak langsung memberi jawaban), menolak konten tidak pantas, dan mengingatkan bila siswa menulis data pribadi.
+- Batas pemakaian: 12 pertanyaan/menit dan 150/hari per perangkat.
+- **Kunci API** hanya disimpan di server (`backend/.env` atau variabel rahasia hosting), tidak pernah ada di aplikasi siswa maupun di GitHub (diuji otomatis).
+- Kebijakan data layanan AI mengikuti ketentuan Google untuk Gemini API. Untuk penelitian di sekolah, sampaikan hal ini pada lembar persetujuan guru/orang tua.
+
 Bagian 1–5 di bawah berlaku saat fitur kelas & dasbor guru (tahap berikutnya) dibangun.
 
 ## 1. Data yang Dikumpulkan (tahap kelas & dasbor guru)

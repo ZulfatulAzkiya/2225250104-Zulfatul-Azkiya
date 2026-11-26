@@ -50,6 +50,7 @@ Untuk menerbitkan online dan memasang di HP, lihat [docs/panduan-instalasi.md](d
 | 🌱 **3 level** (Dasar → Menengah → Tantangan), terbuka saat nilai ≥ 80; soal baru tanpa batas dari generator Python | GL01, GL04 |
 | 📊 **Nilai + pembahasan** (langkahmu vs langkah kunci) + saran materi | DS01, DS03 |
 | 🗺️ **Ekspedisi Pulau Aljabar**: petualangan harta karun bergaya kartun bersama Ulfa & Lino, peta pulau bergambar, 7 pos teka-teki, Lagu Ekspedisi, musik & narasi suara, sertifikat skor 4 indikator literasi (selaras pretest–posttest) | Semua temuan + literasi |
+| 💬 **Tanya Ulfa (AI)**: teman belajar berbasis Gemini yang membimbing dengan petunjuk, tersedia di Ruang Ulfa dan di setiap soal | GL03, DS03 |
 | 🌏 **8 Misi Literasi**: Pahami → Rumuskan → Selesaikan → Tafsirkan → Cek, dengan konteks AKM (personal, sosial budaya, saintifik) | Literasi matematika |
 | ⚙️ Ukuran teks, kurangi gerakan, tema gelap | DS05, aksesibilitas |
 
