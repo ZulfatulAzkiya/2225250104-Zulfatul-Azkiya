@@ -1,0 +1,4 @@
+{
+  "catatan": "serverAI: alamat server ULFALINE (Python) yang menjalankan asisten AI 'Tanya Ulfa'. Kosongkan jika aplikasi dibuka dari server yang sama (mis. http://localhost:8000). Contoh untuk GitHub Pages: \"https://ulfaline.onrender.com\". JANGAN menaruh kunci API di file ini.",
+  "serverAI": ""
+}

@@ -62,6 +62,7 @@ export function halamanAkun() {
     h('section', { class: 'kartu' }, h('h2', {}, '📲 Pasang aplikasi'), blokPasang()),
     h('section', { class: 'kartu' }, h('h2', {}, 'Tentang data'),
       h('p', {}, 'Nama, nilai, dan progresmu hanya disimpan di perangkat ini (penyimpanan browser). Tidak ada email, nomor HP, iklan, atau pelacak.'),
+      h('p', {}, 'Tanya Ulfa (AI): pertanyaan yang kamu ketik dikirim ke layanan AI Google untuk dijawab, tanpa nama dan progresmu, dan tidak disimpan oleh ULFALINE.'),
       h('p', { class: 'redup kecil' }, 'Jika data browser dihapus, progres juga ikut terhapus.'),
       h('button', {
         class: 'tombol netral penuh', type: 'button',

@@ -5,6 +5,7 @@ import * as simpan from '../simpan.js';
 import { gambarUlfa, gambarLino } from '../komponen/ilustrasi.js';
 import { tokoh } from '../komponen/tokoh.js';
 import * as suara from '../petualangan/suara.js';
+import { buatObrolan } from '../komponen/obrolan.js';
 
 const TIPS = [
   'Ingat timbangan: lakukan operasi yang sama di KEDUA ruas.',
@@ -96,6 +97,10 @@ export function halamanUlfa() {
       h('div', { class: 'bingkai-potret' }, potretUlfa()),
       h('h2', { style: 'text-align:center' }, `Hai, ${d.profil?.nama || 'teman'}! Aku Ulfa 🌼`),
       h('p', { style: 'text-align:center' }, 'Aku siswi SMP yang suka berpetualang dan memecahkan teka-teki aljabar. Bersama sahabatku Lino si tarsius, ayo jelajahi Pulau Aljabar!')),
+    h('section', { class: 'kartu', id: 'tanya-ulfa' },
+      h('h2', {}, '💬 Tanya Ulfa'),
+      h('p', { class: 'redup kecil' }, 'Teman belajar AI: Ulfa memberi petunjuk langkah demi langkah, bukan langsung jawabannya.'),
+      buatObrolan()),
     h('section', { class: 'kartu' },
       h('h2', { style: 'text-align:center' }, 'Aku Suka'),
       h('div', { class: 'suka' },
