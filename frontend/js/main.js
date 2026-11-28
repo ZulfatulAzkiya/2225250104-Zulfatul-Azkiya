@@ -12,6 +12,7 @@ import { halamanPeta as halamanPetaPetualangan, halamanPos, halamanHarta } from 
 import { halamanUlfa } from './halaman/ulfa.js';
 import { tokoh } from './komponen/tokoh.js';
 import { halamanTeman } from './halaman/teman.js';
+import { halamanPasang } from './halaman/pasang.js';
 import { pasangPendengarHadiah, pasangIndikatorOffline } from './komponen/hadiah.js';
 
 const RUTE = [
@@ -30,6 +31,7 @@ const RUTE = [
   [/^\/progres$/, () => halamanProgres(), 'beranda', 'Progres'],
   [/^\/akun$/, () => halamanAkun(), null, 'Akun'],
   [/^\/teman$/, () => halamanTeman(), null, 'Pilih Teman Belajar'],
+  [/^\/pasang$/, () => halamanPasang(), null, 'Pasang di HP'],
   [/^\/masuk$/, () => halamanMasuk(), null, 'Selamat datang'],
   [/^\/mulai$/, () => halamanMulai(), null, 'Mulai'],
 ];

@@ -2,7 +2,7 @@
 // Setiap kali file aplikasi berubah, naikkan VERSI agar cache diperbarui.
 // Daftar BERKAS dicek oleh backend/tests/test_frontend.py (semua file harus tercantum).
 
-const VERSI = 'ulfaline-v1.9.2';
+const VERSI = 'ulfaline-v1.10.0';
 const BERKAS = [
   './',
   'index.html',
@@ -34,6 +34,7 @@ const BERKAS = [
   'js/halaman/ulfa.js',
   'js/halaman/layar-awal.js',
   'js/halaman/teman.js',
+  'js/halaman/pasang.js',
   'js/petualangan/peta2d.js',
   'js/petualangan/suara.js',
   'gambar/latar-hutan.svg',

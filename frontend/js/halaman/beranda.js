@@ -6,7 +6,7 @@ import { TOPIK } from '../konten/materi.js';
 import { topikBerikut, statusTopik } from './belajar.js';
 import { SARAN_KESALAHAN } from './latihan.js';
 import { LABEL_KESALAHAN } from '../mesin.js';
-import { blokPasang, bisaDipasang } from '../pasang.js';
+import { sudahTerpasang } from '../pasang.js';
 import { buah, cariBuah } from '../komponen/buah.js';
 
 function latihanDisarankan() {
@@ -93,7 +93,10 @@ export function halamanBeranda() {
       ubin('pink', '📰', 'Misi Literasi', `${r.misi} selesai`, '#/literasi'),
       !d.prasyarat && berikut?.id !== 'prasyarat' ? ubin('ungu', '🔁', 'Pemanasan', '8 soal singkat', '#/prasyarat') : null,
       fokus ? ubin('oranye', '🎯', 'Fokus perbaikan', LABEL_KESALAHAN[kesalahanUtama[0]], fokus.href) : null),
-    bisaDipasang() ? h('section', { class: 'kartu' }, h('h2', {}, '📲 Pasang aplikasi'), blokPasang({ ringkas: true })) : null,
+    !sudahTerpasang() ? h('a', { class: 'kartu kartu-pasang', href: '#/pasang' },
+      h('span', { class: 'ikon-lanjut', 'aria-hidden': 'true' }, '📲'),
+      h('span', { class: 'isi' }, h('strong', {}, 'Pasang ULFALINE di HP'), h('span', { class: 'redup kecil' }, 'Android (APK) atau iPhone, bisa offline')),
+      h('span', { class: 'panah-bulat', 'aria-hidden': 'true' }, '›')) : null,
   ];
 }
 

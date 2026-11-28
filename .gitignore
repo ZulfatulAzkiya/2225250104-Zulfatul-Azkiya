@@ -7,3 +7,6 @@ e2e-layar/
 *.keystore
 *.jks
 tools/
+
+# Kunci tanda tangan & kata sandi APK Android (RAHASIA, simpan cadangannya sendiri)
+android/
