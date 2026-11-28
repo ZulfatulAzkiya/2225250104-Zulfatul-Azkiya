@@ -33,8 +33,9 @@ function bukaCermin() {
  * @param {boolean} [o.petunjukOtomatis] tampilkan petunjuk tingkat 1 tanpa diminta (level Dasar)
  * @param {string|null} [o.contohSerupa] soal lain untuk tombol "Contoh serupa"
  * @param {(hasil: object) => void} o.onSelesai
+ * @param {(jenis: 'benar'|'salah'|'awas'|'selesai') => void} [o.onReaksi] untuk reaksi teman buah
  */
-export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = null, onSelesai }) {
+export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = null, onSelesai, onReaksi = () => {} }) {
   const relSoal = uraiKalimat(soal).bentuk.rel;
   const pertidaksamaan = relSoal !== '=';
   let sekarang = soal;
@@ -110,6 +111,7 @@ export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = nu
       catat('E_OPERASI_KURANG_TEPAT');
       kosongkan(pesan, umpan('salah', 'Kurang tepat. ', r.pesan));
       umumkan(r.pesan);
+      onReaksi('salah');
       return;
     }
     opDipilih = op;
@@ -123,8 +125,10 @@ export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = nu
       // Pengingat kontekstual (FR-09, IL03): muncul tepat saat dibutuhkan.
       kosongkan(pesan, umpan('awas', '⚠️ Awas! ', 'Kamu akan mengali/membagi dengan bilangan NEGATIF. Jangan lupa membalik tanda. ',
         h('button', { class: 'tombol kedua', type: 'button', onclick: bukaCermin }, 'Lihat kenapa')));
+      onReaksi('awas');
     } else {
       kosongkan(pesan, umpan('benar', '✓ ', r.pesan));
+      onReaksi('benar');
     }
     render();
   }
@@ -202,6 +206,7 @@ export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = nu
         kosongkan(pesan, umpan('benar', '✓ ', r.pesan));
         umumkan(r.pesan);
         fase = r.selesai ? 'selesai' : 'op';
+        onReaksi(r.selesai ? 'selesai' : 'benar');
         render();
         if (fase === 'selesai') selesai();
         return;
@@ -218,6 +223,7 @@ export function buatPengerja({ soal, petunjukOtomatis = false, contohSerupa = nu
           : null,
         percobaan >= 2 ? h('p', { class: 'kecil', style: 'margin:8px 0 0' }, 'Butuh bantuan? Tekan 💡 Petunjuk.') : null));
       umumkan(r.pesan);
+      onReaksi('salah');
     }
 
     kosongkan(kerja,

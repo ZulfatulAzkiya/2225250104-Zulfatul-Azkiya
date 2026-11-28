@@ -6,6 +6,7 @@ import { h, s, umpan } from '../ui.js';
 import * as simpan from '../simpan.js';
 import { gambarUlfa } from '../komponen/ilustrasi.js';
 import { tokoh } from '../komponen/tokoh.js';
+import { BUAH, buah } from '../komponen/buah.js';
 
 const UBIN = [
   { simbol: 'x', warna: '#7c4ddb', kelas: 'u1' },
@@ -111,7 +112,9 @@ export function halamanMasuk() {
         kartu(tokoh('ulfa', 'senyum', 62, { lompat: false }), 'Ulfa', 'penjelajah', buka),
         kartu(tokoh('lino', 'senyum', 62, { lompat: false }), 'Lino', 'sahabat', buka),
         kartu(h('span', { class: 'tanya-awal' }, '?'), 'Kamu', 'siswa baru', buka, true)),
-      h('button', { class: 'lingkar-pelangi', type: 'button', onclick: buka, 'aria-label': 'Mulai bersama Ulfa' },
-        h('span', {}, tokoh('ulfa', 'senyum', 56, { lompat: false })))),
+      h('button', { class: 'parade-buah', type: 'button', onclick: buka, 'aria-label': 'Kenalan dengan teman buah dan mulai' },
+        h('span', { class: 'parade-deret', 'aria-hidden': 'true' },
+          BUAH.map((b, i) => h('span', { class: 'parade-satu', style: `animation-delay:${i * 0.18}s` }, buah(b.id, ['senang', 'semangat', 'menyemangati', 'menang'][i % 4], 38, { lompat: false })))),
+        h('span', { class: 'parade-teks' }, 'Teman buah menunggumu!'))),
     lembar)];
 }

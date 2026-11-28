@@ -18,16 +18,6 @@ const TIPS = [
   'Menambah atau mengurangi tidak pernah membalik tanda.',
 ];
 
-function hitungBintang() {
-  const d = simpan.ambil();
-  const pos = Object.values(d.petualangan?.pos || {});
-  const bintangPemanasan = pos.reduce((a, p) => a + (p.bintang || 0), 0);
-  const posSelesai = pos.filter((p) => p.selesai).length;
-  const levelKuasai = Object.values(d.latihan || {}).filter((l) => l.dikuasai).length;
-  const harta = posSelesai >= 7 ? 1 : 0;
-  return { dapat: Math.min(20, bintangPemanasan + posSelesai + levelKuasai + harta), maks: 20 };
-}
-
 function potretUlfa() {
   const svg = s('svg', { viewBox: '-6 0 150 176', class: 'potret', role: 'img', 'aria-label': 'Ulfa melambaikan tangan bersama Lino' });
   svg.append(
@@ -44,7 +34,7 @@ function potretUlfa() {
 
 export function halamanUlfa() {
   const d = simpan.ambil();
-  const b = hitungBintang();
+  const b = simpan.hitungBintang();
 
   // --- Ketuk Ulfa!
   const gelembung = h('p', { class: 'gelembung-tip', 'aria-live': 'polite' }, 'Ketuk aku untuk tips rahasia!');

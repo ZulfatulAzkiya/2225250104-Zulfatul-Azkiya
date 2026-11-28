@@ -71,6 +71,14 @@ def main() -> None:
         page = ctx.new_page()
         page.on("pageerror", lambda e: galat.append(f"pageerror: {e}"))
         page.on("console", lambda m: m.type == "error" and galat.append(f"console: {m.text}"))
+        # Kartu hadiah (naik level / lencana baru) bisa muncul kapan saja setelah menyelesaikan sesuatu.
+        hadiah_muncul: list[str] = []
+
+        def tutup_hadiah() -> None:
+            hadiah_muncul.append(page.locator(".dialog-hadiah h2").inner_text())
+            page.get_by_role("button", name="Asyik! Lanjut").click()
+
+        page.add_locator_handler(page.locator("dialog.dialog-hadiah[open]"), tutup_hadiah)
 
         # 1. Masuk pertama kali
         page.goto(URL)
@@ -80,9 +88,20 @@ def main() -> None:
         page.get_by_label("Nama panggilan").fill("Sari")
         foto(page, "01b-isi-nama")
         page.get_by_role("button", name="Mulai Belajar").click()
+        # Langkah 2 pendaftaran: pilih teman buah
+        expect(page.get_by_role("heading", name="Pilih teman belajarmu")).to_be_visible()
+        page.get_by_role("radio", name=re.compile("^Bery")).click()
+        foto(page, "01c-pilih-teman")
+        page.get_by_role("button", name="Lanjut ▶").click()
         page.get_by_role("link", name="Nanti saja").click()
         expect(page.get_by_role("heading", name="Halo, Sari! 👋")).to_be_visible()
+        expect(page.locator(".kartu-profil .buah-stroberi")).to_be_visible()
         foto(page, "02-beranda")
+        page.goto(URL + "#/progres")
+        expect(page.locator(".kisi-lencana li.dapat", has_text="Sahabat Buah")).to_be_visible()
+        page.goto(URL + "#/teman")
+        page.get_by_role("button", name=re.compile("Menang")).click()
+        foto(page, "02b-pilih-teman")
 
         # 2. Kuis prasyarat
         page.goto(URL + "#/prasyarat")
@@ -246,7 +265,7 @@ def main() -> None:
         page.goto(URL + "#/latihan/plsv/menengah")
         page.reload()
         expect(page.locator(".soal-kepala")).to_be_visible()
-        expect(page.get_by_text("📴 Offline")).to_be_visible()
+        expect(page.locator("#tanda-offline")).to_be_visible()
         foto(page, "12-offline")
         ctx.set_offline(False)
 

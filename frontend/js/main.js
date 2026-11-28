@@ -11,6 +11,8 @@ import { halamanMasuk } from './halaman/layar-awal.js';
 import { halamanPeta as halamanPetaPetualangan, halamanPos, halamanHarta } from './halaman/petualangan.js';
 import { halamanUlfa } from './halaman/ulfa.js';
 import { tokoh } from './komponen/tokoh.js';
+import { halamanTeman } from './halaman/teman.js';
+import { pasangPendengarHadiah, pasangIndikatorOffline } from './komponen/hadiah.js';
 
 const RUTE = [
   [/^\/$/, () => halamanBeranda(), 'beranda', 'Beranda'],
@@ -27,6 +29,7 @@ const RUTE = [
   [/^\/ulfa$/, () => halamanUlfa(), 'ulfa', 'Ruang Ulfa'],
   [/^\/progres$/, () => halamanProgres(), 'beranda', 'Progres'],
   [/^\/akun$/, () => halamanAkun(), null, 'Akun'],
+  [/^\/teman$/, () => halamanTeman(), null, 'Pilih Teman Belajar'],
   [/^\/masuk$/, () => halamanMasuk(), null, 'Selamat datang'],
   [/^\/mulai$/, () => halamanMulai(), null, 'Mulai'],
 ];
@@ -40,6 +43,7 @@ function jalur() {
 
 function render() {
   jalankanPembersih();
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   let p = jalur();
   if (!simpan.ambil().profil && p !== '/masuk') {
     location.replace('#/masuk');
@@ -54,6 +58,10 @@ function render() {
     cocok = { isi: [h('h1', {}, 'Halaman tidak ditemukan'), h('a', { href: '#/' }, 'Kembali ke Beranda')], menu: null, judul: 'Tidak ditemukan' };
   }
   kosongkan(app, cocok.isi);
+  // Transisi halus antarhalaman (dimatikan oleh "Kurangi gerakan").
+  app.classList.remove('halaman-masuk');
+  void app.offsetWidth;
+  app.classList.add('halaman-masuk');
   document.title = `${cocok.judul} · ULFALINE`;
   document.querySelectorAll('.nav a').forEach((a) => {
     if (a.dataset.menu === cocok.menu) a.setAttribute('aria-current', 'page');
@@ -77,6 +85,8 @@ function tampilGalat(galat) {
 }
 
 simpan.terapkanPengaturan();
+pasangPendengarHadiah();
+pasangIndikatorOffline(document.getElementById('tanda-offline'));
 document.querySelector('.nav .avatar')?.append(tokoh('ulfa', 'senyum', 58, { lompat: false }));
 window.addEventListener('hashchange', render);
 render();

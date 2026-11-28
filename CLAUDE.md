@@ -39,6 +39,8 @@ Catatan Windows: path proyek ini panjang, jadi `pip install playwright` di `.ven
 | `backend/app/services/generator.py` | Templat soal per topik × level, diverifikasi sebelum dikirim |
 | `frontend/js/mesin.js` | **Cermin 1:1** dari tiga file Python pertama |
 | `frontend/js/komponen/pengerja.js` | UI latihan langkah demi langkah |
+| `frontend/js/komponen/buah.js`, `halaman/teman.js` | **Teman Belajar**: 8 karakter buah orisinal (SVG) × 10 ekspresi, `pendamping()` yang bereaksi per langkah (`onReaksi` di pengerja), `memuat()`. Pilihan disimpan di `simpan.teman`; halaman `#/teman` dan langkah 2 pendaftaran (`#/mulai`) |
+| `frontend/js/komponen/hadiah.js` | +poin, kartu naik level/lencana baru (event `ulfaline:poin` dari `simpan.js`), konfeti, indikator offline di header |
 | `frontend/js/halaman/petualangan.js`, `js/petualangan/` | Ekspedisi Pulau Aljabar: peta kartun 2D (SVG, `petualangan/peta2d.js`), ilustrasi Ulfa & Lino (`komponen/ilustrasi.js`, `komponen/tokoh.js`), suara & Lagu Ekspedisi (Web Audio), pos teka-teki, sertifikat. Lihat [docs/petualangan.md](docs/petualangan.md) |
 
 **PENTING: paritas JS ↔ Python.** Setiap perubahan logika di `aljabar.py`/`operasi.py`/`pemeriksa.py` harus diterapkan juga ke `mesin.js` (dan sebaliknya), termasuk teks pesan. `tests/test_paritas_js.py` menjalankan `mesin.js` di V8 (mini-racer) dan membandingkan >500 kasus.
@@ -67,9 +69,13 @@ Checklist layar: [docs/panduan-ui-ux.md](docs/panduan-ui-ux.md) §8.
 
 ## Gaya Visual
 
-Font **Fredoka** (OFL, `frontend/fonts/`, lisensi di `Fredoka-OFL.txt`). Tema "Portal Buku Cerita": krem hangat, hijau zaitun, aksen oranye; judul halaman berupa pita hijau; kartu membulat berbayang lembut. Karakter: **Ulfa** (siswi SMP: kemeja putih, rok biru tua, rambut kuncir berpita, ransel & kets) dan **Lino** (tarsius), digambar sebagai SVG berbentuk melengkung halus di `komponen/ilustrasi.js` (berbadan penuh; lengan/kaki/mata dianimasikan lewat CSS: berayun, berkedip) dan `komponen/tokoh.js` (wajah ekspresif). Jangan meniru karakter/desain milik pihak lain.
+Font **Fredoka** (OFL, `frontend/fonts/`, lisensi di `Fredoka-OFL.txt`). Tema "Kebun Ceria": latar kertas berpetak, hijau limau, kuning, oranye, mint & pastel; judul halaman berupa pita hijau; kartu putih membulat dan tombol 3D (bayangan bawah `--tepi-*`) bergaya game edukasi. Karakter: **Ulfa** (siswi SMP: kemeja putih, rok biru tua, rambut kuncir berpita, ransel & kets) dan **Lino** (tarsius), digambar sebagai SVG berbentuk melengkung halus di `komponen/ilustrasi.js` (berbadan penuh; lengan/kaki/mata dianimasikan lewat CSS: berayun, berkedip) dan `komponen/tokoh.js` (wajah ekspresif). Jangan meniru karakter/desain milik pihak lain.
 
 Layar awal sebelum login (`halaman/layar-awal.js`, rute `#/masuk`): layar penuh bergambar tanpa header/menu, papan judul dengan ubin simbol matematika, tombol besar "mulai", kartu karakter, lalu lembar isian nama dari bawah.
+
+## Gamifikasi
+
+Poin (`simpan.POIN`), level (100 poin/level, gelar Biji→Kebun Aljabar), streak harian (`harian`), dan 10 lencana (`simpan.LENCANA`) dihitung di perangkat. Poin hanya diberikan lewat `beriPoin()` saat siswa menyelesaikan sesuatu; jangan menambah timer atau hadiah otomatis.
 
 ## Konvensi Kode
 
