@@ -72,6 +72,70 @@ export function efek(nama) {
   }
 }
 
+// ------------------------------------------------------------ suara umpan balik jawaban (kuis & soal)
+// Jalur volume sendiri: tidak menghentikan/mengubah musik latar, dan bunyi baru menggantikan bunyi lama
+// (tidak menumpuk jika siswa menjawab cepat). Hanya dipanggil setelah siswa menjawab.
+let jalurJawab = null;
+
+/** Hentikan bunyi umpan balik yang sedang berbunyi (memudar cepat, tanpa "klik"). */
+export function hentikanSuaraJawaban() {
+  if (!jalurJawab || !ctx) return;
+  const lama = jalurJawab;
+  jalurJawab = null;
+  lama.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02);
+  setTimeout(() => lama.disconnect(), 200);
+}
+
+/** Nada yang meluncur dari f1 ke f2 Hz dengan getaran halus (untuk bunyi "aww"). */
+function luncur(f1, f2, mulai, durasi, vol, tujuan) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  const getar = ctx.createOscillator();
+  const kedalaman = ctx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f1, mulai);
+  o.frequency.exponentialRampToValueAtTime(f2, mulai + durasi);
+  getar.frequency.value = 6;
+  kedalaman.gain.value = 6;
+  getar.connect(kedalaman).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, mulai);
+  g.gain.exponentialRampToValueAtTime(vol, mulai + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, mulai + durasi);
+  o.connect(g).connect(tujuan);
+  o.start(mulai); getar.start(mulai);
+  o.stop(mulai + durasi + 0.05); getar.stop(mulai + durasi + 0.05);
+}
+
+const SUARA_JAWABAN = {
+  // arpeggio naik ceria + "ting" berkilau
+  'correct-answer': (t, j) => {
+    [[72, 0], [76, 0.07], [79, 0.14]].forEach(([m, d]) => nada(m, t + d, 0.14, { tipe: 'triangle', vol: 0.16, tujuan: j }));
+    nada(84, t + 0.21, 0.42, { tipe: 'triangle', vol: 0.18, tujuan: j });
+    nada(96, t + 0.24, 0.35, { tipe: 'sine', vol: 0.06, tujuan: j });
+  },
+  // "aw-ww" lembut yang turun, pelan dan tidak mengagetkan
+  'wrong-answer': (t, j) => {
+    luncur(392, 330, t, 0.28, 0.09, j);
+    luncur(349, 247, t + 0.26, 0.5, 0.08, j);
+  },
+};
+
+function putarSuaraJawaban(nama) {
+  if (!nyala('suara')) return;
+  const a = audio();
+  if (!a) return;
+  hentikanSuaraJawaban();
+  jalurJawab = a.createGain();
+  jalurJawab.gain.value = 0.8;
+  jalurJawab.connect(utama);
+  SUARA_JAWABAN[nama](a.currentTime + 0.02, jalurJawab);
+}
+
+/** Bunyi jawaban benar (setara playCorrectSound). */
+export const suaraBenar = () => putarSuaraJawaban('correct-answer');
+/** Bunyi jawaban salah yang lembut (setara playWrongSound). */
+export const suaraSalah = () => putarSuaraJawaban('wrong-answer');
+
 function jadwalkan() {
   while (ketukBerikut < ctx.currentTime + 0.25) {
     const m = MELODI[indeks % MELODI.length];

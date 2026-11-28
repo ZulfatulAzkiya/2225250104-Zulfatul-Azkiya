@@ -100,7 +100,7 @@ def main() -> None:
         page.goto(URL + "#/progres")
         expect(page.locator(".kisi-lencana li.dapat", has_text="Sahabat Buah")).to_be_visible()
         page.goto(URL + "#/teman")
-        page.get_by_role("button", name=re.compile("Menang")).click()
+        page.get_by_role("button", name=re.compile("Menang$")).click()
         foto(page, "02b-pilih-teman")
 
         # 2. Kuis prasyarat
