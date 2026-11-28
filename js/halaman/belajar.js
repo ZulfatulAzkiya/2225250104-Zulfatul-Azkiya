@@ -7,7 +7,7 @@ import { garisBilangan, penjelajahSimbol, timbangan, cerminTanda } from '../komp
 import { buatContoh } from '../komponen/contoh.js';
 import { buatPilihan } from '../komponen/pilihan.js';
 import { muatJson } from '../api.js';
-import { tokoh } from '../komponen/tokoh.js';
+import { buah, pendamping, memuat } from '../komponen/buah.js';
 
 export function statusTopik(id) {
   const t = simpan.ambil().topik[id];
@@ -26,9 +26,9 @@ export function halamanPeta() {
     h('p', { class: 'redup' }, 'Pelajari berurutan dari atas. Satu kartu, satu konsep.'),
     h('ul', { class: 'daftar' }, TOPIK.map((t) => {
       const st = statusTopik(t.id);
-      const ekspresi = ['senyum', 'hore', 'tanya', 'semangat'][t.no % 4];
+      const ekspresi = ['belajar', 'senang', 'berpikir', 'semangat'][t.no % 4];
       return h('li', {}, h('a', { href: `#/belajar/${t.id}` },
-        h('span', { class: 'thumb', 'aria-hidden': 'true' }, tokoh('ulfa', ekspresi, 50, { lompat: false }), h('span', { class: 'lencana-ikon' }, t.ikon)),
+        h('span', { class: 'thumb', 'aria-hidden': 'true' }, buah(simpan.ambil().teman, ekspresi, 50, { lompat: false }), h('span', { class: 'lencana-ikon' }, t.ikon)),
         h('span', { class: 'isi' }, h('strong', {}, `${t.no}. ${t.judul}`), h('span', { class: 'redup kecil' }, t.ringkas),
           h('span', { class: `lencana ${st.kelas}`, style: 'margin-top:4px;align-self:flex-start' }, st.teks)),
         h('span', { class: 'panah-bulat', 'aria-hidden': 'true' }, '›')));
@@ -48,8 +48,14 @@ function isiKartu(k) {
     case 'timbangan': return [judul, timbangan()];
     case 'cermin': return [judul, cerminTanda()];
     case 'contoh': return [judul, h('p', { class: 'redup' }, 'Ketuk tombol untuk membuka satu langkah setiap kali.'), buatContoh(k.soal, { catatan: k.catatan })];
-    case 'cek': return [h('h2', {}, 'Cek pemahaman'), buatPilihan({ tanya: k.tanya, pilihan: k.pilihan, benar: k.benar, penjelasan: k.penjelasan, garis: k.garis })];
-    case 'selesai': return [h('h2', {}, '🎉 Topik selesai!'), teks,
+    case 'cek': {
+      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 48, kelas: 'pendamping-soal' });
+      return [h('h2', {}, 'Cek pemahaman'), temanku, buatPilihan({
+        tanya: k.tanya, pilihan: k.pilihan, benar: k.benar, penjelasan: k.penjelasan, garis: k.garis,
+        onBenar: () => temanku.reaksi('benar'), onSalah: () => temanku.reaksi('salah'),
+      })];
+    }
+    case 'selesai': return [h('div', { class: 'pahlawan' }, buah(simpan.ambil().teman, 'menang', 110)), h('h2', {}, '🎉 Topik selesai!'), teks,
       h('div', { class: 'tumpuk' }, k.aksi.map((a) => h('a', { class: 'tombol penuh', href: a.href }, a.label)))];
     default: return [teks];
   }
@@ -89,7 +95,7 @@ export function halamanTopik(id, nomorKartu) {
 
 // ------------------------------------------------------------- kuis prasyarat
 export function halamanPrasyarat() {
-  const wadah = h('div');
+  const wadah = h('div', {}, memuat(simpan.ambil().teman, 'Menyiapkan kuis…'));
   muatJson('data/prasyarat.json').then((data) => mulai(data)).catch(() => {
     kosongkan(wadah, umpan('salah', '', 'Kuis belum bisa dimuat. Periksa koneksi lalu coba lagi.'));
   });
@@ -102,13 +108,16 @@ export function halamanPrasyarat() {
       const q = soal[i];
       const lanjut = h('button', { class: 'tombol penuh', type: 'button', disabled: true, onclick: () => { i += 1; i < soal.length ? tampil() : hasil(); } },
         i === soal.length - 1 ? 'Lihat hasil' : 'Soal berikutnya →');
+      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 48, kelas: 'pendamping-soal' });
       kosongkan(wadah,
         h('p', { class: 'redup' }, `Soal ${i + 1} dari ${soal.length}`),
         h('div', { class: 'batang', 'aria-hidden': 'true' }, h('i', { style: `width:${(i / soal.length) * 100}%` })),
         h('section', { class: 'kartu', style: 'margin-top:12px' },
+          temanku,
           buatPilihan({
             tanya: q.tanya, pilihan: q.pilihan, benar: q.benar, penjelasan: q.penjelasan,
-            onBenar: (pertama) => { benarPertama[i] = pertama; lanjut.disabled = false; lanjut.focus(); },
+            onBenar: (pertama) => { benarPertama[i] = pertama; lanjut.disabled = false; lanjut.focus(); temanku.reaksi('benar'); },
+            onSalah: () => temanku.reaksi('salah'),
           })),
         lanjut);
     }

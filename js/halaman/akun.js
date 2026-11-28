@@ -1,23 +1,36 @@
 // Halaman Masuk (pertama kali) dan Akun & Pengaturan.
 
-import { h, umpan } from '../ui.js';
+import { h, umpan, kosongkan } from '../ui.js';
 import * as simpan from '../simpan.js';
 import { blokPasang } from '../pasang.js';
+import { buah, cariBuah } from '../komponen/buah.js';
+import { pemilihTeman } from './teman.js';
 
 function bersihkan(teks, maks) {
   return teks.replace(/[<>]/g, '').trim().slice(0, maks);
 }
 
+/** Setelah mengisi nama: langkah 1 pilih teman buah, langkah 2 tawaran pemanasan (satu hal per layar). */
 export function halamanMulai() {
-  return [
-    h('h1', {}, `Selamat datang, ${simpan.ambil().profil?.nama || ''}!`),
-    h('section', { class: 'kartu' },
+  const nama = simpan.ambil().profil?.nama || '';
+  const judul = h('h1', {}, 'Pilih teman belajarmu');
+  const isi = h('div', {});
+  const langkah2 = () => {
+    judul.textContent = `Selamat datang, ${nama}!`;
+    kosongkan(isi, h('section', { class: 'kartu' },
+      h('div', { class: 'pahlawan' }, buah(simpan.ambil().teman, 'semangat', 110)),
       h('h2', {}, '🔁 Pemanasan dulu?'),
-      h('p', {}, 'Kuis singkat (8 soal, sekitar 3 menit) untuk mengecek bilangan negatif dan bentuk aljabar. Hasilnya membantu menentukan bagian yang perlu diulang.'),
+      h('p', {}, 'Kuis singkat (8 soal, sekitar 3 menit) untuk mengecek bilangan negatif dan bentuk aljabar.'),
       h('div', { class: 'tumpuk' },
         h('a', { class: 'tombol penuh', href: '#/prasyarat' }, 'Mulai Pemanasan'),
-        h('a', { class: 'tombol netral penuh', href: '#/' }, 'Nanti saja'))),
-  ];
+        h('a', { class: 'tombol netral penuh', href: '#/' }, 'Nanti saja'))));
+    window.scrollTo({ top: 0 });
+    judul.focus({ preventScroll: true });
+  };
+  kosongkan(isi,
+    h('p', { class: 'redup' }, 'Teman ini akan menemanimu belajar. Bisa diganti kapan saja.'),
+    pemilihTeman({ labelTombol: () => 'Lanjut ▶', selaluLabel: true, tampilEkspresi: false, onPilih: () => setTimeout(langkah2, simpan.gerakDikurangi() ? 0 : 450) }));
+  return [judul, isi];
 }
 
 function segmen(label, kunci, pilihan) {
@@ -51,6 +64,11 @@ export function halamanAkun() {
           info.replaceChildren(umpan('benar', '✓ ', 'Profil disimpan.'));
         },
       }, 'Simpan profil'), info),
+    h('section', { class: 'kartu' }, h('h2', {}, 'Teman belajar'),
+      h('a', { class: 'baris-teman', href: '#/teman' },
+        buah(d.teman, 'senang', 64, { lompat: false }),
+        h('span', { class: 'isi' }, h('strong', {}, `${cariBuah(d.teman).nama} si ${cariBuah(d.teman).jenis}`), h('span', { class: 'redup kecil' }, 'Ketuk untuk mengganti')),
+        h('span', { class: 'panah-bulat', 'aria-hidden': 'true' }, '›'))),
     h('section', { class: 'kartu' }, h('h2', {}, 'Tampilan'),
       segmen('Ukuran teks', 'teks', [['normal', 'Normal'], ['besar', 'Besar']]),
       segmen('Gerakan animasi', 'gerak', [['normal', 'Normal'], ['kurang', 'Kurangi']]),

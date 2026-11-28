@@ -6,6 +6,21 @@ import { ambilSoal } from '../api.js';
 import { buatPengerja } from '../komponen/pengerja.js';
 import { baris } from '../komponen/contoh.js';
 import { selesaikan, LABEL_KESALAHAN } from '../mesin.js';
+import { pendamping, memuat, buah } from '../komponen/buah.js';
+import { konfeti } from '../komponen/hadiah.js';
+
+/** 3 bintang ≥ ambang kuasai, 2 bintang ≥ 50, 1 bintang jika ada yang benar. */
+export function jumlahBintang(skor) {
+  if (skor >= simpan.AMBANG_KUASAI) return 3;
+  if (skor >= 50) return 2;
+  return skor > 0 ? 1 : 0;
+}
+
+/** Deret 3 bintang hasil (yang didapat menyala, muncul bergantian). */
+export function deretBintang(n) {
+  return h('div', { class: 'deret-bintang', role: 'img', 'aria-label': `${n} dari 3 bintang` },
+    [0, 1, 2].map((i) => h('span', { class: i < n ? 'nyala' : '', style: `animation-delay:${0.15 + i * 0.18}s`, 'aria-hidden': 'true' }, '★')));
+}
 
 const JUMLAH_SOAL = 5;
 const LEVEL = ['dasar', 'menengah', 'tantangan'];
@@ -56,22 +71,24 @@ export function halamanSesi(topik, level) {
   if (!LABEL_TOPIK_LATIHAN[topik] || !LABEL_LEVEL[level]) {
     return [h('p', {}, 'Latihan tidak ditemukan.'), h('a', { href: '#/latihan' }, 'Kembali')];
   }
-  const wadah = h('div', {}, h('p', { class: 'redup' }, 'Menyiapkan soal…'));
+  const teman = simpan.ambil().teman;
+  const wadah = h('div', {}, memuat(teman, 'Menyiapkan soal…'));
   const judul = h('h1', {}, `${LABEL_TOPIK_LATIHAN[topik]} · ${LABEL_LEVEL[level]}`);
 
-  ambilSoal(topik, level, JUMLAH_SOAL + 2).then(({ soal, sumber }) => {
+  ambilSoal(topik, level, JUMLAH_SOAL + 2).then(({ soal }) => {
     if (soal.length < 2) throw new Error('soal kurang');
     const utama = soal.slice(0, Math.min(JUMLAH_SOAL, soal.length - 1));
     const contoh = soal.slice(utama.length);
-    jalankan(utama, contoh, sumber);
+    jalankan(utama, contoh);
   }).catch(() => {
     kosongkan(wadah, umpan('salah', '', 'Soal belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.'));
   });
 
-  function jalankan(daftarSoal, contoh, sumber) {
+  function jalankan(daftarSoal, contoh) {
     const hasil = [];
     let i = 0;
     function tampil() {
+      const temanku = pendamping(teman, { ekspresi: 'belajar', teks: i === 0 ? 'Ayo mulai! Pilih operasinya dulu.' : 'Soal baru, semangat!', ukuran: 56, kelas: 'pendamping-soal' });
       const lanjut = h('button', { class: 'tombol penuh', type: 'button', hidden: true, onclick: () => { i += 1; i < daftarSoal.length ? tampil() : akhir(); } },
         i === daftarSoal.length - 1 ? 'Lihat hasil' : 'Soal berikutnya →');
       const pengerja = buatPengerja({
@@ -79,12 +96,13 @@ export function halamanSesi(topik, level) {
         petunjukOtomatis: level === 'dasar',
         contohSerupa: contoh[i % contoh.length]?.soal || null,
         onSelesai: (r) => { hasil[i] = r; lanjut.hidden = false; lanjut.focus(); },
+        onReaksi: (jenis) => temanku.reaksi(jenis),
       });
       kosongkan(wadah,
-        h('div', { class: 'baris antara' }, h('span', { class: 'redup' }, `Soal ${i + 1} dari ${daftarSoal.length}`),
-          sumber === 'perangkat' && navigator.onLine === false ? h('span', { class: 'lencana', title: 'Soal diambil dari perangkat karena server tidak terjangkau' }, '📴 Offline') : null),
+        // Status offline cukup ditampilkan sekali, di header (#tanda-offline).
+        h('p', { class: 'redup', style: 'margin:0 0 4px' }, `Soal ${i + 1} dari ${daftarSoal.length}`),
         h('div', { class: 'batang', 'aria-hidden': 'true', style: 'margin-bottom:12px' }, h('i', { style: `width:${(i / daftarSoal.length) * 100}%` })),
-        pengerja, lanjut);
+        temanku, pengerja, lanjut);
       window.scrollTo({ top: 0 });
     }
 
@@ -99,9 +117,12 @@ export function halamanSesi(topik, level) {
         .filter((sr, j, arr) => arr.findIndex((x) => x.href === sr.href) === j).slice(0, 2);
       const berikut = simpan.levelBerikut(level);
 
+      const nBintang = jumlahBintang(skor);
       kosongkan(wadah,
-        h('section', { class: 'kartu' },
-          h('h2', {}, 'Hasil Latihan'),
+        h('section', { class: 'kartu kartu-hasil' },
+          deretBintang(nBintang),
+          h('div', { class: 'pahlawan' }, buah(teman, skor >= simpan.AMBANG_KUASAI ? 'menang' : skor >= 50 ? 'semangat' : 'menyemangati', 120)),
+          h('h2', { class: 'judul-hasil' }, skor >= simpan.AMBANG_KUASAI ? 'Kamu hebat!' : skor >= 50 ? 'Bagus, hampir sampai!' : 'Ayo coba lagi!'),
           h('div', { class: 'skor-besar' }, String(skor)),
           h('p', { style: 'text-align:center' }, `${benar} dari ${hasil.length} soal benar tanpa kesalahan dan tanpa petunjuk terakhir`),
           skor >= simpan.AMBANG_KUASAI
@@ -117,6 +138,7 @@ export function halamanSesi(topik, level) {
           info.dikuasai && berikut ? h('a', { class: 'tombol kedua penuh', href: `#/latihan/${topik}/${berikut}` }, `Level ${LABEL_LEVEL[berikut]} →`) : null,
           h('a', { class: 'tombol netral penuh', href: '#/latihan' }, 'Kembali ke Latihan')));
       window.scrollTo({ top: 0 });
+      if (skor >= simpan.AMBANG_KUASAI) konfeti();
     }
     tampil();
   }
