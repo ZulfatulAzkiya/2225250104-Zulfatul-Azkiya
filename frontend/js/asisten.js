@@ -6,13 +6,29 @@ import { muatJson } from './api.js';
 
 let basis = null;
 
+/** true jika halaman ini disajikan oleh server ULFALINE sendiri (localhost, link Cloudflare, Render). */
+async function adaServerDiSini() {
+  try {
+    const r = await fetch('api/tanya-ulfa/status', { signal: batasWaktu(4000) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Alamat server AI. Server di tempat yang sama selalu diutamakan; "serverAI" dari konfigurasi
+ * hanya dipakai bila aplikasi dibuka dari hosting statis (mis. GitHub Pages) yang tidak punya /api.
+ */
 async function alamat() {
   if (basis === null) {
+    let konfigurasi = '';
     try {
-      basis = (await muatJson('data/konfigurasi.json')).serverAI || '';
+      konfigurasi = (await muatJson('data/konfigurasi.json')).serverAI || '';
     } catch {
-      basis = '';
+      konfigurasi = '';
     }
+    basis = konfigurasi && !(await adaServerDiSini()) ? konfigurasi : '';
     if (basis && !basis.endsWith('/')) basis += '/';
   }
   return basis;
