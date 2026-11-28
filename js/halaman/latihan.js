@@ -88,7 +88,7 @@ export function halamanSesi(topik, level) {
     const hasil = [];
     let i = 0;
     function tampil() {
-      const temanku = pendamping(teman, { ekspresi: 'belajar', teks: i === 0 ? 'Ayo mulai! Pilih operasinya dulu.' : 'Soal baru, semangat!', ukuran: 56, kelas: 'pendamping-soal' });
+      const temanku = pendamping(teman, { ekspresi: 'belajar', teks: i === 0 ? 'Ayo mulai! Pilih operasinya dulu.' : 'Soal baru, semangat!', ukuran: 62, kelas: 'pendamping-soal' });
       const lanjut = h('button', { class: 'tombol penuh', type: 'button', hidden: true, onclick: () => { i += 1; i < daftarSoal.length ? tampil() : akhir(); } },
         i === daftarSoal.length - 1 ? 'Lihat hasil' : 'Soal berikutnya →');
       const pengerja = buatPengerja({

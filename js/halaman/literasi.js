@@ -7,6 +7,7 @@ import { muatJson } from '../api.js';
 import { buatPilihan } from '../komponen/pilihan.js';
 import { buatPengerja } from '../komponen/pengerja.js';
 import { pembahasan } from './latihan.js';
+import { pendamping } from '../komponen/buah.js';
 
 const TAHAP = ['Cerita', 'Pahami', 'Rumuskan', 'Selesaikan', 'Tafsirkan', 'Cek'];
 
@@ -57,32 +58,37 @@ export function halamanMisi(id) {
         tahap === TAHAP.length - 1 ? 'Lihat hasil misi' : 'Lanjut →');
       const kunci = () => { lanjut.disabled = true; };
       const buka = () => { lanjut.disabled = false; };
+      // Teman buah bereaksi pada setiap jawaban (gembira + bintang / menangis lembut).
+      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 62, kelas: 'pendamping-soal' });
+      const benar = (catat) => (p) => { catat(p); buka(); temanku.umpanBenar(); };
+      const salah = () => temanku.umpanSalah();
       let isi;
       if (tahap === 0) {
         isi = [h('p', { class: 'redup kecil' }, `Konteks ${m.konteks}`), h('p', { class: 'cerita' }, m.cerita),
           umpan('info', 'Tips: ', 'baca pelan-pelan dan perhatikan bilangan serta kata kuncinya.')];
       } else if (tahap === 1) {
         kunci();
-        isi = [cerita(true), h('h2', {}, '1. Pahami'), buatPilihan({ ...pg(m.pahami), onBenar: (p) => { nilai.pahami = p; buka(); } })];
+        isi = [cerita(true), h('h2', {}, '1. Pahami'), temanku, buatPilihan({ ...pg(m.pahami), onBenar: benar((p) => { nilai.pahami = p; }), onSalah: salah })];
       } else if (tahap === 2) {
         kunci();
         isi = [cerita(true), h('h2', {}, '2. Rumuskan'), umpan('info', 'Misalkan: ', mat(m.variabel)),
-          buatPilihan({ ...pg(m.rumuskan), umpanSalah: m.rumuskan.umpan, onBenar: (p) => { nilai.rumuskan = p; buka(); } })];
+          temanku, buatPilihan({ ...pg(m.rumuskan), umpanSalah: m.rumuskan.umpan, onBenar: benar((p) => { nilai.rumuskan = p; }), onSalah: salah })];
       } else if (tahap === 3) {
         kunci();
         isi = [cerita(false), h('h2', {}, '3. Selesaikan'), h('p', {}, 'Selesaikan model matematikanya langkah demi langkah.'),
-          buatPengerja({
+          temanku, buatPengerja({
             soal: m.model, petunjukOtomatis: m.level === 'dasar',
             onSelesai: (r) => { hasilSelesai = r; nilai.selesaikan = r.benar; buka(); },
+            onReaksi: (jenis) => temanku.reaksi(jenis),
           })];
       } else if (tahap === 4) {
         kunci();
         isi = [cerita(false), h('h2', {}, '4. Tafsirkan'),
-          buatPilihan({ ...pg(m.tafsirkan), onBenar: (p) => { nilai.tafsirkan = p; buka(); } })];
+          temanku, buatPilihan({ ...pg(m.tafsirkan), onBenar: benar((p) => { nilai.tafsirkan = p; }), onSalah: salah })];
       } else {
         kunci();
         isi = [cerita(false), h('h2', {}, '5. Cek: apakah masuk akal?'), h('div', { class: 'hitung' }, m.cek.hitung),
-          buatPilihan({ ...pg(m.cek), onBenar: (p) => { nilai.cek = p; buka(); } })];
+          temanku, buatPilihan({ ...pg(m.cek), onBenar: benar((p) => { nilai.cek = p; }), onSalah: salah })];
       }
       kosongkan(wadah, pita(), h('section', { class: 'kartu' }, isi), lanjut);
       window.scrollTo({ top: 0 });

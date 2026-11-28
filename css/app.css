@@ -645,7 +645,7 @@ body.layar-penuh main { max-width: none; padding: 0; }
 .pendamping { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 .pendamping-karakter { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
   background: radial-gradient(circle at 50% 40%, #fff, var(--kuning-muda)); border: 2px solid var(--border); }
-.pendamping-soal .pendamping-karakter { width: 62px; height: 62px; }
+.pendamping-soal .pendamping-karakter { width: 78px; height: 78px; }
 .pendamping-gelembung { position: relative; margin: 0; padding: 9px 14px; border-radius: 18px; font-weight: 600;
   background: var(--surface); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); animation: muncul .25s ease-out; }
 .pendamping-gelembung::before { content: ""; position: absolute; left: -8px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
@@ -795,3 +795,28 @@ dialog .konfeti-lapis { position: absolute; }
 /* titik "sedang berpikir" di gelembung Tanya Ulfa */
 .obrolan-titik { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
 .obrolan-titik i { width: 6px; height: 6px; }
+
+/* ---------- umpan balik jawaban: gembira + bintang / menangis (komponen/buah.js) */
+.buah.reaksi-pop .raga { animation: pop-benar .55s cubic-bezier(.3, 1.6, .5, 1) 1; }
+@keyframes pop-benar { 0% { transform: scale(.55); } 60% { transform: scale(1.12) translateY(-6px); } 100% { transform: none; } }
+.buah.reaksi-sedih .raga { animation: sedih-lembut .7s ease-in-out 1; }
+@keyframes sedih-lembut { 0% { transform: translateY(-5px); opacity: .5; } 35% { transform: rotate(-4deg); opacity: 1; } 65% { transform: rotate(3deg); } 100% { transform: none; } }
+.buah .bintang-pegang { transform-box: fill-box; transform-origin: center; animation: bintang-kilau 1.3s ease-in-out infinite; }
+@keyframes bintang-kilau { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(10deg) scale(1.14); } }
+.buah .kilau { transform-box: fill-box; transform-origin: center; animation: kelip .8s ease-in-out infinite alternate; }
+.buah .kilau.kedua { animation-delay: .4s; }
+.buah .tetes { transform-box: fill-box; animation: tetes-jatuh 1.5s ease-in infinite; }
+.buah .tetes.kedua { animation-delay: .75s; }
+@keyframes tetes-jatuh { 0% { transform: translateY(-2px) scale(.5); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(14px) scale(1); opacity: 0; } }
+.buah .mulut-getar { transform-box: fill-box; transform-origin: center; animation: getar 1.2s ease-in-out infinite; }
+@keyframes getar { 50% { transform: scaleX(.88); } }
+.pendamping-karakter { position: relative; }
+.percik { position: absolute; inset: 0; pointer-events: none; }
+.percik i { position: absolute; left: 50%; top: 45%; font-style: normal; font-size: 15px; color: var(--kuning); opacity: 0; animation: percik .75s ease-out forwards; }
+.percik i:nth-child(1) { --x: -38px; --y: -26px; }
+.percik i:nth-child(2) { --x: 4px; --y: -44px; color: var(--oranye); animation-delay: .06s; }
+.percik i:nth-child(3) { --x: 36px; --y: -20px; color: #4cc3ff; animation-delay: .12s; }
+@keyframes percik { 0% { transform: translate(-50%, 0) scale(.3); opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), var(--y)) scale(1.1); opacity: 0; } }
+.pendamping-gelembung[data-jenis="benar"], .pendamping-gelembung[data-jenis="selesai"] { border-color: var(--hijau-muda); background: var(--success-soft); box-shadow: 0 3px 0 var(--hijau-muda); }
+.pendamping-gelembung[data-jenis="salah"] { border-color: #ffc58f; background: var(--oranye-muda); box-shadow: 0 3px 0 #ffc58f; }
+@media (min-width: 560px) { .pendamping-soal .pendamping-karakter { width: 84px; height: 84px; } }

@@ -6,6 +6,7 @@
 // hanya dipicu oleh tindakan siswa. Semua dimatikan oleh "Kurangi gerakan".
 
 import { h, s } from '../ui.js';
+import { suaraBenar, suaraSalah } from '../petualangan/suara.js';
 
 export const EKSPRESI = {
   senang: 'Senang',
@@ -18,6 +19,8 @@ export const EKSPRESI = {
   menang: 'Menang',
   menyemangati: 'Menyemangati',
   belajar: 'Belajar',
+  gembira: 'Gembira',   // umpan balik jawaban benar: tersenyum + memegang bintang
+  menangis: 'Menangis', // umpan balik jawaban salah: sedih dengan air mata
 };
 
 // Pusat badan dipakai bersama: wajah di (wx, wy), jarak mata d, bahu di (bx ± bl, by).
@@ -177,6 +180,21 @@ function wajah(ekspresi, b) {
       s('g', { class: 'mata' }, garis(`M${ka - 4} ${cy + 1} Q${ka} ${cy - 4} ${ka + 4} ${cy + 1}`)),
       senyumBuka(7, 9),
       s('path', { d: 'M102 30 c-4 -6 -12 -2 -8 4 l8 7 8 -7 c4 -6 -4 -10 -8 -4 z', fill: '#ff5c7c' }), ...pipi()];
+    case 'gembira': return [
+      s('g', { class: 'mata' }, garis(`M${ki - 4.5} ${cy + 1.5} Q${ki} ${cy - 5} ${ki + 4.5} ${cy + 1.5}`, 3)),
+      s('g', { class: 'mata' }, garis(`M${ka - 4.5} ${cy + 1.5} Q${ka} ${cy - 5} ${ka + 4.5} ${cy + 1.5}`, 3)),
+      senyumBuka(9, 12), ...pipi(0.75)];
+    case 'menangis': return [
+      s('g', { class: 'mata' }, garis(`M${ki - 4.5} ${cy - 1} Q${ki} ${cy + 3} ${ki + 4.5} ${cy - 1}`, 2.8)),
+      s('g', { class: 'mata' }, garis(`M${ka - 4.5} ${cy - 1} Q${ka} ${cy + 3} ${ka + 4.5} ${cy - 1}`, 2.8)),
+      garis(`M${ki - 5} ${cy - 6} L${ki + 4} ${cy - 10}`, 2.2), garis(`M${ka + 5} ${cy - 6} L${ka - 4} ${cy - 10}`, 2.2),
+      s('path', { class: 'mulut-getar', d: `M${cx - 7} ${my + 6} Q${cx} ${my - 4} ${cx + 7} ${my + 6} Q${cx} ${my + 2} ${cx - 7} ${my + 6} Z`, fill: MULUT }),
+      // jejak air mata di pipi + tetesan yang jatuh pelan
+      s('path', { d: `M${ki - 1} ${cy + 3} Q${ki - 3} ${cy + 10} ${ki - 1} ${cy + 16}`, stroke: '#8fd3ff', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', opacity: 0.8 }),
+      s('path', { d: `M${ka + 1} ${cy + 3} Q${ka + 3} ${cy + 10} ${ka + 1} ${cy + 16}`, stroke: '#8fd3ff', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', opacity: 0.8 }),
+      s('path', { class: 'tetes', d: `M${ki - 1} ${cy + 15} q-3.5 6 0 8.5 q3.5 -2.5 0 -8.5 z`, fill: '#5cb8ff' }),
+      s('path', { class: 'tetes kedua', d: `M${ka + 1} ${cy + 15} q-3.5 6 0 8.5 q3.5 -2.5 0 -8.5 z`, fill: '#5cb8ff' }),
+      ...pipi(0.35)];
     case 'belajar': return [
       mataBiasa(ki, cy + 1, { ry: 3.8, dy: 1.4 }), mataBiasa(ka, cy + 1, { ry: 3.8, dy: 1.4 }),
       s('circle', { cx: ki, cy: cy + 1, r: 7, fill: 'none', stroke: '#4a3a5c', 'stroke-width': 2 }),
@@ -199,7 +217,18 @@ const POSE = {
   // [sudut lengan kiri, sudut lengan kanan]; sudut 0 = tergantung ke bawah.
   senang: [30, -30], sedih: [8, -8], bingung: [30, -150], terkejut: [70, -70], semangat: [30, -165],
   mengantuk: [12, -12], berpikir: [30, -30], menang: [150, -150], menyemangati: [30, -140], belajar: [40, -40],
+  gembira: [150, -160], menangis: [14, -14],
 };
+
+/** Bintang lima sudut berpusat di (cx, cy). */
+function bintang(cx, cy, r, warna = '#ffc928') {
+  const titik = Array.from({ length: 10 }, (_, i) => {
+    const sudut = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    return `${(cx + rr * Math.cos(sudut)).toFixed(1)},${(cy + rr * Math.sin(sudut)).toFixed(1)}`;
+  }).join(' ');
+  return s('polygon', { points: titik, fill: warna, stroke: '#e0a90f', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+}
 
 function benda(ekspresi, b) {
   const tangan = (x, y) => s('circle', { cx: x, cy: y, r: 6, fill: b.tua });
@@ -211,6 +240,17 @@ function benda(ekspresi, b) {
       tangan(38, 102), tangan(82, 102)];
   }
   if (ekspresi === 'berpikir') return [tangan(b.wx + b.d + 6, b.wy + 20)];
+  if (ekspresi === 'gembira') {
+    // ujung lengan kanan (sudut -160°, panjang ±21) memegang bintang yang berkilau
+    const x = 60 + b.bl + 7;
+    const y = b.by - 20;
+    return [
+      s('g', { class: 'bintang-pegang' }, bintang(x, y - 6, 12), s('circle', { cx: x - 3, cy: y - 9, r: 2, fill: '#fff', opacity: 0.8 })),
+      tangan(x, y + 2),
+      s('path', { class: 'kilau', d: `M${x - 18} ${y - 18} l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 z`, fill: '#ffc928' }),
+      s('path', { class: 'kilau kedua', d: `M${x + 2} ${y - 30} l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 z`, fill: '#4cc3ff' }),
+    ];
+  }
   return [];
 }
 
@@ -245,15 +285,17 @@ export function buah(id, ekspresi = 'senang', ukuran = 80, { lompat = true } = {
 
 // ------------------------------------------------------------------ teman pilihan siswa
 const KATA = {
-  benar: ['Mantap!', 'Tepat sekali!', 'Keren, lanjut!', 'Kamu hebat!', 'Yes, benar!'],
-  salah: ['Tidak apa-apa, coba lagi ya!', 'Hampir! Pelan-pelan saja.', 'Salah itu bagian dari belajar!', 'Ayo, kita pasti bisa!'],
+  benar: ['Yeay! Jawaban kamu benar! ⭐', 'Hebat! Jawaban kamu benar! ⭐', 'Mantap! Kamu berhasil!', 'Yeay! Keren banget!'],
+  salah: ['Yah, belum tepat. Coba lagi! 💪', 'Belum tepat, coba lagi!', 'Tidak apa-apa, ayo coba sekali lagi!', 'Hampir benar! Semangat!'],
   awas: ['Hati-hati dengan tanda, ya!', 'Ingat: negatif membalik tanda!'],
   selesai: ['Hore, soal selesai!', 'Satu soal beres!', 'Luar biasa!'],
 };
 export const kata = (jenis) => { const d = KATA[jenis] || KATA.benar; return d[Math.floor(Math.random() * d.length)]; };
 
-const EKSPRESI_REAKSI = { benar: 'senang', salah: 'menyemangati', awas: 'terkejut', selesai: 'menang', pikir: 'berpikir', belajar: 'belajar', diam: 'senang' };
-const ANIMASI_REAKSI = { benar: 'angguk', salah: 'goyang', awas: 'kaget', selesai: 'hore' };
+const EKSPRESI_REAKSI = { benar: 'gembira', salah: 'menangis', awas: 'terkejut', selesai: 'menang', pikir: 'berpikir', belajar: 'belajar', diam: 'senang' };
+const ANIMASI_REAKSI = { benar: 'pop', salah: 'sedih', awas: 'kaget', selesai: 'hore' };
+// Bunyi hanya untuk hasil jawaban (bukan untuk peringatan atau sapaan).
+const SUARA_REAKSI = { benar: suaraBenar, selesai: suaraBenar, salah: suaraSalah };
 
 /**
  * Teman pendamping (karakter + gelembung bicara) yang bisa bereaksi.
@@ -263,15 +305,28 @@ export function pendamping(idTeman, { ekspresi = 'senang', teks = '', ukuran = 6
   const wadahKarakter = h('span', { class: 'pendamping-karakter' }, buah(idTeman, ekspresi, ukuran));
   const gelembung = h('p', { class: 'pendamping-gelembung', hidden: !teks }, teks);
   const el = h('div', { class: `pendamping ${kelas}`.trim(), 'aria-live': 'polite' }, wadahKarakter, gelembung);
+  /**
+   * Alur umpan balik: karakter berganti ekspresi → animasi singkat → suara → teks.
+   * Jawaban benar: gembira + bintang + percikan; salah: menangis lembut (soal tetap bisa dicoba lagi).
+   */
   el.reaksi = (jenis, kataKhusus) => {
     const svg = buah(idTeman, EKSPRESI_REAKSI[jenis] || 'senang', ukuran, { lompat: false });
     const anim = ANIMASI_REAKSI[jenis];
     if (anim) svg.classList.add(`reaksi-${anim}`);
     wadahKarakter.replaceChildren(svg);
+    if (jenis === 'benar' || jenis === 'selesai') {
+      wadahKarakter.append(h('span', { class: 'percik', 'aria-hidden': 'true' }, h('i', {}, '✦'), h('i', {}, '★'), h('i', {}, '✦')));
+    }
+    SUARA_REAKSI[jenis]?.();
     const t = kataKhusus ?? (KATA[jenis] ? kata(jenis) : '');
     gelembung.textContent = t;
     gelembung.hidden = !t;
+    gelembung.dataset.jenis = jenis;
   };
+  /** Setara showCorrectFeedback(). */
+  el.umpanBenar = (kataKhusus) => el.reaksi('benar', kataKhusus);
+  /** Setara showWrongFeedback(). */
+  el.umpanSalah = (kataKhusus) => el.reaksi('salah', kataKhusus);
   return el;
 }
 

@@ -5,7 +5,7 @@ import { h, kosongkan, umumkan } from '../ui.js';
 import * as simpan from '../simpan.js';
 import { BUAH, EKSPRESI, buah, cariBuah } from '../komponen/buah.js';
 
-const EKSPRESI_PRATINJAU = ['senang', 'semangat', 'berpikir', 'bingung', 'terkejut', 'sedih', 'mengantuk', 'belajar', 'menyemangati', 'menang'];
+const EKSPRESI_PRATINJAU = ['senang', 'gembira', 'semangat', 'berpikir', 'bingung', 'terkejut', 'sedih', 'menangis', 'mengantuk', 'belajar', 'menyemangati', 'menang'];
 
 /**
  * Panggung pratinjau + kisi pilihan buah.

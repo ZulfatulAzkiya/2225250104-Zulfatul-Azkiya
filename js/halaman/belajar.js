@@ -49,7 +49,7 @@ function isiKartu(k) {
     case 'cermin': return [judul, cerminTanda()];
     case 'contoh': return [judul, h('p', { class: 'redup' }, 'Ketuk tombol untuk membuka satu langkah setiap kali.'), buatContoh(k.soal, { catatan: k.catatan })];
     case 'cek': {
-      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 48, kelas: 'pendamping-soal' });
+      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 62, kelas: 'pendamping-soal' });
       return [h('h2', {}, 'Cek pemahaman'), temanku, buatPilihan({
         tanya: k.tanya, pilihan: k.pilihan, benar: k.benar, penjelasan: k.penjelasan, garis: k.garis,
         onBenar: () => temanku.reaksi('benar'), onSalah: () => temanku.reaksi('salah'),
@@ -108,7 +108,7 @@ export function halamanPrasyarat() {
       const q = soal[i];
       const lanjut = h('button', { class: 'tombol penuh', type: 'button', disabled: true, onclick: () => { i += 1; i < soal.length ? tampil() : hasil(); } },
         i === soal.length - 1 ? 'Lihat hasil' : 'Soal berikutnya →');
-      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 48, kelas: 'pendamping-soal' });
+      const temanku = pendamping(simpan.ambil().teman, { ekspresi: 'berpikir', ukuran: 62, kelas: 'pendamping-soal' });
       kosongkan(wadah,
         h('p', { class: 'redup' }, `Soal ${i + 1} dari ${soal.length}`),
         h('div', { class: 'batang', 'aria-hidden': 'true' }, h('i', { style: `width:${(i / soal.length) * 100}%` })),
