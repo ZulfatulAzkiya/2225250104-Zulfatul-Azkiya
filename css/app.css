@@ -791,3 +791,7 @@ dialog .konfeti-lapis { position: absolute; }
 @keyframes loncat-parade { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-10px); } }
 .parade-teks { font-family: var(--font-judul); font-weight: 700; font-size: 1.1rem; color: #2f3b45; }
 :root[data-gerak="kurang"] .parade-satu { animation: none; }
+
+/* titik "sedang berpikir" di gelembung Tanya Ulfa */
+.obrolan-titik { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+.obrolan-titik i { width: 6px; height: 6px; }

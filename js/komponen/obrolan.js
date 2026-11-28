@@ -28,7 +28,8 @@ export function buatObrolan({ konteks = null, sapaan = 'Hai! Aku Ulfa. Ada yang 
   const status = h('div', {});
 
   function gelembung(peran, teks, kelas = '') {
-    const isi = h('p', {}, teks);
+    const isi = h('p', {}, teks,
+      kelas === 'pikir' ? h('span', { class: 'memuat-titik obrolan-titik', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : null);
     const el = h('div', { class: `obrolan-pesan ${peran} ${kelas}` },
       peran === 'ulfa' ? tokoh('ulfa', kelas === 'pikir' ? 'tanya' : 'senyum', 40, { lompat: false }) : null, isi);
     daftar.append(el);
@@ -68,14 +69,21 @@ export function buatObrolan({ konteks = null, sapaan = 'Hai! Aku Ulfa. Ada yang 
   const form = h('form', { class: 'obrolan-form', onsubmit: (e) => { e.preventDefault(); kirimPesan(); } }, masukan, kirim);
 
   // Cek apakah server AI tersedia (mis. tidak tersedia di hosting statis tanpa server Python).
-  statusAI().then((ok) => {
-    if (ok) return;
-    masukan.disabled = true;
-    kirim.disabled = true;
-    chip.hidden = true;
-    kosongkan(status, h('p', { class: 'umpan info', role: 'status' },
-      'Tanya Ulfa belum aktif di versi ini. Fitur ini butuh server ULFALINE yang menyala (minta bantuan guru).'));
-  });
+  function cekStatus() {
+    statusAI().then((ok) => {
+      masukan.disabled = !ok;
+      kirim.disabled = !ok || sibuk;
+      chip.hidden = !ok;
+      if (ok) { kosongkan(status); return; }
+      kosongkan(status, h('p', { class: 'umpan info', role: 'status' }, navigator.onLine === false
+        ? 'Kamu sedang offline. Tanya Ulfa butuh internet; fitur lain tetap bisa dipakai.'
+        : 'Tanya Ulfa belum aktif di versi ini. Fitur ini butuh server ULFALINE yang menyala (minta bantuan guru).'));
+    });
+  }
+  cekStatus();
+  // Saat internet kembali, aktifkan lagi tanpa perlu memuat ulang halaman.
+  const saatOnline = () => { if (daftar.isConnected) cekStatus(); else window.removeEventListener('online', saatOnline); };
+  window.addEventListener('online', saatOnline);
 
   return h('div', { class: 'obrolan' },
     daftar, status, chip, form,
