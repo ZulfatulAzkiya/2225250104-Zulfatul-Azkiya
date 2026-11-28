@@ -18,7 +18,7 @@ window.addEventListener('appinstalled', () => {
 export const sudahTerpasang = () =>
   window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-const iOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+export const iOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export const bisaDipasang = () => !sudahTerpasang() && (promptTertunda !== null || iOS());

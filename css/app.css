@@ -820,3 +820,15 @@ dialog .konfeti-lapis { position: absolute; }
 .pendamping-gelembung[data-jenis="benar"], .pendamping-gelembung[data-jenis="selesai"] { border-color: var(--hijau-muda); background: var(--success-soft); box-shadow: 0 3px 0 var(--hijau-muda); }
 .pendamping-gelembung[data-jenis="salah"] { border-color: #ffc58f; background: var(--oranye-muda); box-shadow: 0 3px 0 #ffc58f; }
 @media (min-width: 560px) { .pendamping-soal .pendamping-karakter { width: 84px; height: 84px; } }
+
+/* ---------- halaman Pasang di HP (halaman/pasang.js) */
+.segmen-penuh { display: flex; width: 100%; margin-bottom: 14px; border-radius: 999px; background: var(--surface); }
+.segmen-penuh button { flex: 1; min-height: 48px; font-family: var(--font-judul); font-size: 1rem; }
+.langkah-pasang { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: langkah; }
+.langkah-pasang li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: var(--surface-2); border: 2px solid var(--border); counter-increment: langkah; font-weight: 600; }
+.langkah-pasang li::before { content: counter(langkah); flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--hijau-tua); color: #fff; font-size: .85rem; box-shadow: 0 2px 0 var(--tepi-tombol); }
+.ikon-langkah { flex: none; width: 34px; text-align: center; font-size: 1.4rem; }
+.kartu-unduh { background: linear-gradient(165deg, var(--surface) 40%, var(--mint)); }
+.kartu-lipat { border: 2px solid var(--border); border-radius: var(--radius); padding: 10px 16px; margin-bottom: 18px; background: var(--surface); }
+.kartu-pasang { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); }
+.kartu-pasang .isi { flex: 1; display: flex; flex-direction: column; }

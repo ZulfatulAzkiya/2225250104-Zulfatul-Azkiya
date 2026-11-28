@@ -10,15 +10,95 @@
   "orientation": "portrait",
   "background_color": "#f3fae6",
   "theme_color": "#7cc94a",
-  "categories": ["education"],
+  "categories": [
+    "education"
+  ],
   "icons": [
-    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "ikon/ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "ikon/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikon/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikon/ikon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "ikon/ikon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    { "name": "Latihan", "url": "./#/latihan", "icons": [{ "src": "ikon/ikon-192.png", "sizes": "192x192" }] },
-    { "name": "Misi Literasi", "url": "./#/literasi", "icons": [{ "src": "ikon/ikon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Latihan",
+      "url": "./#/latihan",
+      "icons": [
+        {
+          "src": "ikon/ikon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Misi Literasi",
+      "url": "./#/literasi",
+      "icons": [
+        {
+          "src": "ikon/ikon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Pasang di HP",
+      "url": "./#/pasang",
+      "icons": [
+        {
+          "src": "ikon/ikon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "gambar/pratinjau/hp-beranda.jpg",
+      "sizes": "824x1464",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Beranda dengan teman belajar, level, dan poin"
+    },
+    {
+      "src": "gambar/pratinjau/hp-latihan.jpg",
+      "sizes": "824x1464",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Latihan langkah demi langkah"
+    },
+    {
+      "src": "gambar/pratinjau/hp-teman.jpg",
+      "sizes": "824x1464",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Pilih teman belajar buah"
+    },
+    {
+      "src": "gambar/pratinjau/laptop-beranda.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "ULFALINE di laptop"
+    }
   ]
 }
