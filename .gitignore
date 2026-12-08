@@ -10,3 +10,6 @@ tools/
 
 # Kunci tanda tangan & kata sandi APK Android (RAHASIA, simpan cadangannya sendiri)
 android/
+
+.vercel
+.env*
