@@ -43,7 +43,8 @@ function batasWaktu(ms) {
 /** true jika server ULFALINE dengan asisten AI siap dipakai. */
 export async function statusAI() {
   try {
-    const r = await fetch(`${await alamat()}api/tanya-ulfa/status`, { signal: batasWaktu(8000) });
+    // Server gratis (mis. Render) bisa "tidur" dan butuh ±1 menit untuk bangun, jadi tunggu cukup lama.
+    const r = await fetch(`${await alamat()}api/tanya-ulfa/status`, { signal: batasWaktu(60000) });
     if (!r.ok) return false;
     return Boolean((await r.json()).aktif);
   } catch {
