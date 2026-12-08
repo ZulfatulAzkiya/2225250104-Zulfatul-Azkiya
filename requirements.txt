@@ -1,0 +1,2 @@
+# Dipakai Vercel untuk fungsi api/index.py. Server lokal memakai backend/requirements.txt.
+fastapi>=0.115
