@@ -9,6 +9,7 @@ Keamanan & privasi:
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
@@ -21,8 +22,10 @@ from pathlib import Path
 
 ALAMAT_API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 MODEL_BAWAAN = "gemini-flash-lite-latest,gemini-3.8-flash,gemini-flash-latest,gemini-3.5-flash"
-BATAS_PER_MENIT = 12
-BATAS_PER_HARI = 150
+# Penjaga anti-spam per perangkat. Bisa diubah lewat .env; 0 = tanpa batas.
+# Batas per menit tidak tersentuh siswa yang mengetik sendiri; batas harian bawaan: tanpa batas.
+BATAS_PER_MENIT_BAWAAN = 20
+BATAS_PER_HARI_BAWAAN = 0
 MAKS_PESAN = 500
 MAKS_RIWAYAT = 10
 
@@ -74,15 +77,54 @@ _kunci_batas = threading.Lock()
 _catatan: dict[str, deque] = defaultdict(deque)
 
 
+def _angka_env(nama: str, bawaan: int) -> int:
+    try:
+        return max(0, int(os.environ.get(nama, bawaan)))
+    except ValueError:
+        return bawaan
+
+
+def batas_per_menit() -> int:
+    return _angka_env("ULFALINE_AI_BATAS_MENIT", BATAS_PER_MENIT_BAWAAN)
+
+
+def batas_per_hari() -> int:
+    return _angka_env("ULFALINE_AI_BATAS_HARI", BATAS_PER_HARI_BAWAAN)
+
+
+def _alamat_lokal(ip: str) -> bool:
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return a.is_loopback or a.is_private
+
+
+def identitas_perangkat(ip_koneksi: str, header: dict[str, str]) -> str:
+    """Alamat perangkat siswa yang sebenarnya.
+
+    Lewat link Cloudflare atau Render, semua koneksi datang dari proxy (alamat lokal/internal), sehingga
+    tanpa ini SEMUA siswa berbagi satu kuota. Header proxy hanya dipercaya bila koneksinya memang dari
+    alamat lokal/internal, supaya tidak bisa dipalsukan dari internet.
+    """
+    if not _alamat_lokal(ip_koneksi):
+        return ip_koneksi
+    asli = header.get("cf-connecting-ip") or (header.get("x-forwarded-for") or "").split(",")[0]
+    return asli.strip() or ip_koneksi
+
+
 def cek_batas(ip: str, sekarang: float | None = None) -> None:
+    per_menit, per_hari = batas_per_menit(), batas_per_hari()
+    if not per_menit and not per_hari:
+        return
     t = time.time() if sekarang is None else sekarang
     with _kunci_batas:
         q = _catatan[ip]
         while q and t - q[0] > 86400:
             q.popleft()
         menit_ini = sum(1 for x in q if t - x <= 60)
-        if menit_ini >= BATAS_PER_MENIT or len(q) >= BATAS_PER_HARI:
-            raise BatasTercapai("Terlalu banyak pertanyaan. Istirahat sebentar, lalu coba lagi ya.")
+        if (per_menit and menit_ini >= per_menit) or (per_hari and len(q) >= per_hari):
+            raise BatasTercapai("Wah, cepat sekali bertanyanya! Tunggu sebentar, lalu tanya lagi ya.")
         q.append(t)
 
 

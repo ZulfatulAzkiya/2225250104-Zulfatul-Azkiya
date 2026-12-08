@@ -14,7 +14,7 @@ Pengguna utama aplikasi adalah **anak di bawah umur** (siswa SMP), sehingga prin
 - Server ULFALINE **tidak menyimpan dan tidak mencatat** isi percakapan; riwayat hanya ada di layar selama halaman terbuka.
 - Di bawah kotak obrolan selalu ada pengingat: jangan menulis nama lengkap, alamat, atau nomor HP; AI bisa keliru.
 - Instruksi sistem AI: bahasa ramah, membimbing (tidak langsung memberi jawaban), menolak konten tidak pantas, dan mengingatkan bila siswa menulis data pribadi.
-- Batas pemakaian: 12 pertanyaan/menit dan 150/hari per perangkat.
+- Batas pemakaian: tanpa batas harian; hanya penjaga anti-spam 20 pertanyaan/menit per perangkat. Diatur di `.env` dengan `ULFALINE_AI_BATAS_MENIT` dan `ULFALINE_AI_BATAS_HARI` (`0` = tanpa batas). Di balik proxy (Cloudflare/Render) perangkat dikenali dari `CF-Connecting-IP`/`X-Forwarded-For`, yang hanya dipercaya bila koneksi datang dari alamat lokal/internal.
 - **Kunci API** hanya disimpan di server (`backend/.env` atau variabel rahasia hosting), tidak pernah ada di aplikasi siswa maupun di GitHub (diuji otomatis).
 - Kebijakan data layanan AI mengikuti ketentuan Google untuk Gemini API. Untuk penelitian di sekolah, sampaikan hal ini pada lembar persetujuan guru/orang tua.
 

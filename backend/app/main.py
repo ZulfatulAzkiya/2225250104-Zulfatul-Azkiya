@@ -134,7 +134,8 @@ def status_asisten() -> dict:
 def tanya_ulfa(p: PermintaanTanya, request: Request):
     """Isi percakapan tidak disimpan maupun dicatat."""
     try:
-        asisten.cek_batas(request.client.host if request.client else "?")
+        ip = request.client.host if request.client else "?"
+        asisten.cek_batas(asisten.identitas_perangkat(ip, dict(request.headers)))
         return asisten.tanya(p.pesan, [r.model_dump() for r in p.riwayat], p.konteks)
     except asisten.BatasTercapai as e:
         return _galat(429, "BATAS", str(e))

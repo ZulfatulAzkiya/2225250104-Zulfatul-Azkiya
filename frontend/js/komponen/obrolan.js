@@ -70,14 +70,21 @@ export function buatObrolan({ konteks = null, sapaan = 'Hai! Aku Ulfa. Ada yang 
 
   // Cek apakah server AI tersedia (mis. tidak tersedia di hosting statis tanpa server Python).
   function cekStatus() {
+    masukan.disabled = true;
+    kirim.disabled = true;
+    chip.hidden = true;
+    kosongkan(status, h('p', { class: 'umpan info', role: 'status' }, 'Menghubungkan ke Ulfa',
+      h('span', { class: 'memuat-titik obrolan-titik', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))));
     statusAI().then((ok) => {
       masukan.disabled = !ok;
       kirim.disabled = !ok || sibuk;
       chip.hidden = !ok;
       if (ok) { kosongkan(status); return; }
-      kosongkan(status, h('p', { class: 'umpan info', role: 'status' }, navigator.onLine === false
-        ? 'Kamu sedang offline. Tanya Ulfa butuh internet; fitur lain tetap bisa dipakai.'
-        : 'Tanya Ulfa belum aktif di versi ini. Fitur ini butuh server ULFALINE yang menyala (minta bantuan guru).'));
+      kosongkan(status, h('div', { class: 'umpan info', role: 'status' },
+        h('p', { style: 'margin:0 0 8px' }, navigator.onLine === false
+          ? 'Kamu sedang offline. Tanya Ulfa butuh internet; fitur lain tetap bisa dipakai.'
+          : 'Ulfa belum bisa dihubungi. Server Tanya Ulfa mungkin sedang mati atau baru bangun.'),
+        h('button', { class: 'tombol kedua', type: 'button', onclick: cekStatus }, '🔄 Coba hubungkan lagi')));
     });
   }
   cekStatus();

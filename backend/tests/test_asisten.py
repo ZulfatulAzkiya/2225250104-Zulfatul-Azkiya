@@ -97,8 +97,41 @@ def test_validasi_panjang_pesan():
 
 def test_batas_permintaan(monkeypatch):
     monkeypatch.setattr(asisten.urllib.request, "urlopen", lambda req, timeout: _balasan("ok"))
-    kode = [klien.post("/api/tanya-ulfa", json={"pesan": "hai"}).status_code for _ in range(asisten.BATAS_PER_MENIT + 1)]
-    assert kode[:-1] == [200] * asisten.BATAS_PER_MENIT and kode[-1] == 429
+    n = asisten.batas_per_menit()
+    kode = [klien.post("/api/tanya-ulfa", json={"pesan": "hai"}).status_code for _ in range(n + 1)]
+    assert kode[:-1] == [200] * n and kode[-1] == 429
+
+
+def test_tanpa_batas_harian_bawaan():
+    """Satu kelas di Wi-Fi sekolah yang sama tidak boleh kehabisan kuota harian."""
+    assert asisten.batas_per_hari() == 0
+    t = 1_000_000.0
+    for i in range(500):  # 500 pertanyaan dalam sehari, tersebar (tidak spam)
+        asisten.cek_batas("10.0.0.1", sekarang=t + i * 60)
+
+
+def test_batas_bisa_dimatikan(monkeypatch):
+    monkeypatch.setenv("ULFALINE_AI_BATAS_MENIT", "0")
+    for _ in range(100):
+        asisten.cek_batas("1.2.3.4", sekarang=5.0)
+
+
+def test_siswa_lewat_proxy_tidak_berbagi_kuota(monkeypatch):
+    monkeypatch.setenv("ULFALINE_AI_BATAS_MENIT", "2")
+    # Lewat link Cloudflare: koneksi dari 127.0.0.1, alamat asli di header
+    a = asisten.identitas_perangkat("127.0.0.1", {"cf-connecting-ip": "36.1.1.1"})
+    b = asisten.identitas_perangkat("127.0.0.1", {"cf-connecting-ip": "36.2.2.2"})
+    assert (a, b) == ("36.1.1.1", "36.2.2.2")
+    for ip in (a, a, b, b):
+        asisten.cek_batas(ip, sekarang=1.0)
+    with pytest.raises(asisten.BatasTercapai):
+        asisten.cek_batas(a, sekarang=1.0)
+    # Render: X-Forwarded-For dari proxy internal
+    assert asisten.identitas_perangkat("10.1.2.3", {"x-forwarded-for": "36.3.3.3, 10.0.0.9"}) == "36.3.3.3"
+
+
+def test_header_proxy_palsu_dari_internet_diabaikan():
+    assert asisten.identitas_perangkat("36.9.9.9", {"cf-connecting-ip": "1.1.1.1"}) == "36.9.9.9"
 
 
 def test_kunci_tidak_pernah_ada_di_aplikasi_maupun_git():

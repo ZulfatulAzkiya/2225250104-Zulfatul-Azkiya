@@ -242,7 +242,7 @@ def main() -> None:
             expect(page.locator("#tanya-ulfa .obrolan-pesan.ulfa")).to_have_count(2)
             assert "galat" not in (page.locator("#tanya-ulfa .obrolan-pesan.ulfa").last.get_attribute("class") or "")
         else:
-            expect(page.locator("#tanya-ulfa")).to_contain_text("belum aktif")
+            expect(page.locator("#tanya-ulfa")).to_contain_text("belum bisa dihubungi")
         page.locator("#tanya-ulfa").screenshot(path=str(LAYAR / "22-tanya-ulfa.png"))
 
         # 7. Progres & pengaturan
